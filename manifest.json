@@ -1,0 +1,18 @@
+{
+  "name": "દરજી – ટેલર મેનેજર",
+  "short_name": "દરજી",
+  "description": "ગ્રાહકો, માપ અને ઓર્ડર સંભાળવા માટે ટેલર એપ",
+  "lang": "gu",
+  "dir": "ltr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbf6f0",
+  "theme_color": "#7b1e3a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

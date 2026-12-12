@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>દરજી – ટેલર મેનેજર</title>
+<meta name="description" content="ગ્રાહકો, માપ અને ઓર્ડર સંભાળવા માટે ટેલર એપ">
+<meta name="theme-color" content="#7b1e3a">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="દરજી">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;500;600;700&family=Hind+Vadodara:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--maroon:#7b1e3a; --maroon-d:#5a1229; --gold:#f4be50; --cream:#fbf6f0; --card:#fff;
+--ink:#2b1d20; --muted:#7a6a6d; --line:#eadfd6;
+--green:#1f8a4c; --blue:#2563a8; --amber:#b7791f; --red:#c0392b;
+--r:14px; --shadow:0 2px 10px rgba(90,18,41,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{font-family:"Noto Sans Gujarati","Shruti","Nirmala UI",system-ui,sans-serif;background:var(--cream);color:var(--ink);font-size:16px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:20;background:var(--maroon);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+header img{width:38px;height:38px;border-radius:10px}
+header h1{font-family:"Hind Vadodara","Noto Sans Gujarati",sans-serif;font-size:21px;margin:0;line-height:1.2}
+header small{display:block;opacity:.8;font-size:12.5px;font-weight:400}
+main{padding:14px 14px calc(96px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:20;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;padding:8px 0 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;color:var(--muted);cursor:pointer}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--maroon);font-weight:600}
+.fab{position:fixed;right:18px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:21;width:58px;height:58px;border-radius:50%;border:0;background:var(--maroon);color:#fff;font-size:32px;line-height:1;box-shadow:0 6px 16px rgba(123,30,58,.4);cursor:pointer}
+.fab[hidden]{display:none}
+h2{font-size:18px;margin:6px 2px 10px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow);border-left:4px solid var(--maroon)}
+.stat b{display:block;font-size:24px;line-height:1.2}
+.stat span{font-size:13px;color:var(--muted)}
+.stat.g{border-color:var(--green)}.stat.a{border-color:var(--amber)}.stat.r{border-color:var(--red)}
+.card{background:var(--card);border-radius:var(--r);padding:12px 14px;box-shadow:var(--shadow);margin-bottom:10px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.title{font-weight:600;font-size:16.5px}
+.sub{color:var(--muted);font-size:13.5px}
+.ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.avatar{width:42px;height:42px;border-radius:50%;background:#f3e3e8;color:var(--maroon);display:grid;place-items:center;font-weight:700;font-size:18px;flex:none}
+.tap{cursor:pointer}
+.badge{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;font-weight:600;white-space:nowrap}
+.s-pending{background:#fdf0d5;color:var(--amber)}
+.s-work{background:#dfeafb;color:var(--blue)}
+.s-ready{background:#daf3e3;color:var(--green)}
+.s-done{background:#eee;color:#666}
+.late{color:var(--red);font-weight:600}
+.search{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:10px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:4px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 13px;font-size:13.5px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--maroon);border-color:var(--maroon);color:#fff}
+.empty{text-align:center;color:var(--muted);padding:34px 10px}
+.empty div{font-size:40px}
+.money{font-weight:600}
+.btn{border:0;border-radius:11px;padding:10px 16px;font-weight:600;cursor:pointer;background:var(--maroon);color:#fff}
+.btn.ghost{background:#f3e3e8;color:var(--maroon)}
+.btn.line{background:#fff;border:1px solid var(--line);color:var(--ink)}
+.btn.wa{background:#25d366;color:#fff}
+.btn.danger{background:#fde8e6;color:var(--red)}
+.btn.block{width:100%}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+/* sheet / modal */
+.back{position:fixed;inset:0;background:rgba(30,10,15,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center;animation:fade .15s}
+.sheet{background:var(--cream);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));animation:up .2s ease-out}
+@media(min-width:700px){.back{align-items:center}.sheet{border-radius:20px}}
+.sheet h3{margin:0 0 12px;font-size:19px;display:flex;align-items:center;justify-content:space-between}
+.x{border:0;background:#eee;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;line-height:1}
+label{display:block;font-size:13.5px;color:var(--muted);margin:10px 0 4px}
+.in{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.in:focus,.search:focus{outline:2px solid var(--gold);border-color:var(--gold)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.mbox{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 10px}
+.mbox span{font-size:12.5px;color:var(--muted);display:block}
+.mbox b{font-size:17px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:6px 0 4px}
+.sec{background:#fff;border-radius:12px;padding:10px 12px;margin-top:10px;border:1px solid var(--line)}
+.sec h4{margin:0 0 6px;font-size:15px;color:var(--maroon)}
+.toast{position:fixed;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translateX(-50%);background:#2b1d20;color:#fff;padding:9px 18px;border-radius:24px;z-index:99;font-size:14.5px;animation:fade .2s;max-width:90vw;text-align:center}
+/* install prompt */
+.install{text-align:center;padding-top:6px}
+.install img{width:84px;height:84px;border-radius:20px;box-shadow:0 6px 18px rgba(123,30,58,.3)}
+.install h3{justify-content:center;margin:12px 0 4px;font-size:21px}
+.install p{color:var(--muted);margin:0 0 14px}
+.install ul{text-align:left;margin:0 auto 16px;padding-left:20px;max-width:330px;font-size:14.5px}
+.install .btns{flex-direction:column}
+.install .btn{padding:13px;font-size:16.5px}
+.ios-steps{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-align:left;font-size:14.5px;margin-bottom:14px}
+@keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@media print{header,nav,.fab,.btns{display:none!important}}
+</style>
+</head>
+<body>
+<header>
+<img src="icon-192.png" alt="">
+<div class="grow">
+<h1 id="shopName">દરજી</h1>
+<small>ટેલર મેનેજર · ગ્રાહક, માપ અને ઓર્ડર</small>
+</div>
+</header>
+<main id="view"></main>
+<button class="fab" id="fab" aria-label="નવું ઉમેરો">+</button>
+<nav>
+<button data-tab="home" class="on">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>ઘર</button>
+<button data-tab="orders">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>ઓર્ડર</button>
+<button data-tab="customers">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M17 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-5.6"/></svg>ગ્રાહકો</button>
+<button data-tab="settings">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>સેટિંગ્સ</button>
+</nav>
+<script>
+/* ============ Data ============ */
+const KEY = 'darji-db-v1';
+const GARMENTS = {
+shirt:   { name:'શર્ટ',      fields:['લંબાઈ','છાતી','કમર','સીટ','ખભો','બાંય','કોલર','કાંડું'] },
+pant:    { name:'પેન્ટ',      fields:['લંબાઈ','કમર','સીટ','જાંઘ','ઘૂંટણ','મોરી','ગાળો'] },
+kurta:   { name:'કુર્તો',     fields:['લંબાઈ','છાતી','કમર','સીટ','ખભો','બાંય','ગળું'] },
+pyjama:  { name:'પાયજામો',   fields:['લંબાઈ','કમર','સીટ','જાંઘ','મોરી'] },
+blouse:  { name:'બ્લાઉઝ',     fields:['લંબાઈ','છાતી','કમર','ખભો','બાંય','બાંયની ગોળાઈ','આગળનું ગળું','પાછળનું ગળું'] },
+dress:   { name:'ડ્રેસ / કુર્તી', fields:['લંબાઈ','છાતી','કમર','સીટ','ખભો','બાંય','આગળનું ગળું','પાછળનું ગળું'] },
+salwar:  { name:'સલવાર / ચૂડીદાર', fields:['લંબાઈ','કમર','સીટ','જાંઘ','ઘૂંટણ','મોરી'] },
+chaniyo: { name:'ચણિયો / લહેંગો', fields:['લંબાઈ','કમર','ઘેર'] },
+jacket:  { name:'કોટ / જેકેટ', fields:['લંબાઈ','છાતી','કમર','સીટ','ખભો','બાંય'] },
+other:   { name:'અન્ય',      fields:[] }
+};
+const STATUS = {
+pending:{ name:'બાકી',          cls:'s-pending' },
+work:   { name:'સિલાઈ ચાલુ',    cls:'s-work' },
+ready:  { name:'તૈયાર',          cls:'s-ready' },
+done:   { name:'આપી દીધું',      cls:'s-done' }
+};
+let db = load();
+function load(){
+try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && d.customers) return d; } catch(e){}
+return { shop:'', customers:[], orders:[] };
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(db)); }
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+const $ = (s, el=document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => Number(v) || 0;
+const rs = v => '₹' + num(v).toLocaleString('en-IN');
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const fmtDate = s => { if(!s) return '—'; const [y,m,d] = s.split('-'); return `${d}-${m}-${y}`; };
+const daysLeft = s => Math.round((new Date(s) - new Date(today())) / 86400000);
+const cust = id => db.customers.find(c => c.id === id);
+const bal = o => num(o.price) * Math.max(1, num(o.qty)) - num(o.advance);
+const total = o => num(o.price) * Math.max(1, num(o.qty));
+function toast(msg){
+const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg;
+document.body.appendChild(t); setTimeout(() => t.remove(), 2200);
+}
+function sheet(html, onMount){
+const b = document.createElement('div'); b.className = 'back';
+b.innerHTML = `<div class="sheet" role="dialog">${html}</div>`;
+b.addEventListener('click', e => { if (e.target === b || e.target.closest('[data-close]')) b.remove(); });
+document.body.appendChild(b);
+onMount && onMount(b);
+return b;
+}
+/* ============ Navigation ============ */
+let tab = 'home', orderFilter = 'open', orderQuery = '', custQuery = '';
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => go(b.dataset.tab));
+function go(t){
+tab = t;
+document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+render(); window.scrollTo(0,0);
+}
+$('#fab').onclick = () => tab === 'customers' ? customerForm() : orderForm();
+function render(){
+$('#shopName').textContent = db.shop || 'દરજી';
+$('#fab').hidden = tab === 'settings';
+({ home:renderHome, orders:renderOrders, customers:renderCustomers, settings:renderSettings })[tab]();
+}
+/* ============ Home ============ */
+function renderHome(){
+const open = db.orders.filter(o => o.status !== 'done');
+const late = open.filter(o => o.dueDate && daysLeft(o.dueDate) < 0 && o.status !== 'ready');
+const todayDue = open.filter(o => o.dueDate === today());
+const ready = open.filter(o => o.status === 'ready');
+const pendingMoney = db.orders.filter(o => o.status !== 'done' || bal(o) > 0).reduce((s,o) => s + Math.max(0, bal(o)), 0);
+const upcoming = open.filter(o => o.status !== 'ready').sort((a,b) => (a.dueDate||'9') < (b.dueDate||'9') ? -1 : 1).slice(0, 8);
+$('#view').innerHTML = `
+<div class="stats">
+<div class="stat tap" data-f="open"><b>${open.length}</b><span>ચાલુ ઓર્ડર</span></div>
+<div class="stat g tap" data-f="ready"><b>${ready.length}</b><span>તૈયાર – આપવાના બાકી</span></div>
+<div class="stat a tap" data-f="today"><b>${todayDue.length}</b><span>આજે આપવાના</span></div>
+<div class="stat r tap" data-f="late"><b>${late.length}</b><span>મોડા પડેલા</span></div>
+</div>
+<div class="card row"><div class="grow"><div class="sub">કુલ બાકી ઉઘરાણી</div><div class="title" style="font-size:22px">${rs(pendingMoney)}</div></div>
+<div class="sub" style="text-align:right">${db.customers.length} ગ્રાહકો<br>${db.orders.length} કુલ ઓર્ડર</div></div>
+<h2>નજીકની ડિલિવરી</h2>
+${upcoming.length ? upcoming.map(orderCard).join('') : emptyBox('🧵', db.orders.length ? 'બધા ઓર્ડર તૈયાર છે!' : 'હજી કોઈ ઓર્ડર નથી. નીચે + દબાવી પહેલો ઓર્ડર ઉમેરો.')}
+`;
+document.querySelectorAll('.stat[data-f]').forEach(s => s.onclick = () => { orderFilter = s.dataset.f; go('orders'); });
+bindOrderCards();
+}
+const emptyBox = (icon, msg) => `<div class="empty"><div>${icon}</div>${msg}</div>`;
+/* ============ Orders ============ */
+function orderCard(o){
+const c = cust(o.customerId) || { name:'(ગ્રાહક કાઢી નાખ્યો)' };
+const st = STATUS[o.status] || STATUS.pending;
+let due = '';
+if (o.dueDate){
+const d = daysLeft(o.dueDate);
+if (o.status === 'done') due = `ડિલિવરી: ${fmtDate(o.dueDate)}`;
+else if (d < 0) due = `<span class="late">${-d} દિવસ મોડું · ${fmtDate(o.dueDate)}</span>`;
+else if (d === 0) due = `<span class="late">આજે આપવાનું</span>`;
+else if (d === 1) due = `કાલે આપવાનું`;
+else due = `${d} દિવસ બાકી · ${fmtDate(o.dueDate)}`;
+}
+const b = bal(o);
+return `<div class="card tap" data-order="${o.id}">
+<div class="row"><div class="grow">
+<div class="title ellip">${esc(c.name)}</div>
+<div class="sub">${esc(GARMENTS[o.garment]?.name || o.garmentName || '')}${num(o.qty) > 1 ? ' × ' + num(o.qty) : ''} · ${due}</div>
+</div>
+<div style="text-align:right"><span class="badge ${st.cls}">${st.name}</span>
+<div class="sub money" style="margin-top:3px;${b > 0 ? 'color:var(--red)' : ''}">${b > 0 ? 'બાકી ' + rs(b) : 'ચૂકવેલ ✓'}</div></div>
+</div></div>`;
+}
+function bindOrderCards(){ document.querySelectorAll('[data-order]').forEach(el => el.onclick = () => orderDetail(el.dataset.order)); }
+function renderOrders(){
+const filters = { open:'ચાલુ', today:'આજે', late:'મોડા', pending:'બાકી', work:'સિલાઈ ચાલુ', ready:'તૈયાર', done:'આપી દીધું', all:'બધા' };
+$('#view').innerHTML = `
+<input class="search" id="oq" placeholder="🔍 ગ્રાહકનું નામ કે ફોન શોધો" value="${esc(orderQuery)}">
+<div class="chips">${Object.entries(filters).map(([k,v]) => `<button class="chip ${orderFilter===k?'on':''}" data-k="${k}">${v}</button>`).join('')}</div>
+<div id="olist"></div>`;
+$('#oq').oninput = e => { orderQuery = e.target.value; listOrders(); };
+document.querySelectorAll('.chip').forEach(ch => ch.onclick = () => { orderFilter = ch.dataset.k; renderOrders(); });
+listOrders();
+}
+function listOrders(){
+const q = orderQuery.trim().toLowerCase();
+let list = db.orders.filter(o => {
+const f = orderFilter;
+if (f === 'open' && o.status === 'done') return false;
+if (f === 'today' && (o.status === 'done' || o.dueDate !== today())) return false;
+if (f === 'late' && (o.status === 'done' || o.status === 'ready' || !o.dueDate || daysLeft(o.dueDate) >= 0)) return false;
+if (STATUS[f] && o.status !== f) return false;
+if (q){ const c = cust(o.customerId) || {}; if (!((c.name||'').toLowerCase().includes(q) || (c.phone||'').includes(q))) return false; }
+return true;
+});
+list.sort((a,b) => orderFilter === 'done' || orderFilter === 'all'
+? (b.created||0) - (a.created||0)
+: (a.dueDate||'9') < (b.dueDate||'9') ? -1 : 1);
+$('#olist').innerHTML = list.length ? list.map(orderCard).join('') : emptyBox('📋', 'અહીં કોઈ ઓર્ડર નથી');
+bindOrderCards();
+}
+function orderForm(id, presetCustomer){
+const o = id ? db.orders.find(x => x.id === id) : { customerId: presetCustomer || '', garment:'shirt', qty:1, price:'', advance:'', orderDate:today(), dueDate:'', status:'pending', note:'' };
+if (!db.customers.length){ toast('પહેલા ગ્રાહક ઉમેરો'); return customerForm(null, true); }
+const custOpts = [...db.customers].sort((a,b) => a.name.localeCompare(b.name, 'gu'))
+.map(c => `<option value="${c.id}" ${c.id===o.customerId?'selected':''}>${esc(c.name)}${c.phone ? ' – ' + esc(c.phone) : ''}</option>`).join('');
+sheet(`
+<h3>${id ? 'ઓર્ડર સુધારો' : 'નવો ઓર્ડર'} <button class="x" data-close>×</button></h3>
+<form id="of">
+<label>ગ્રાહક *</label>
+<div class="row"><select class="in grow" name="customerId" required><option value="">— પસંદ કરો —</option>${custOpts}</select>
+<button type="button" class="btn ghost" id="newC">+ નવો</button></div>
+<div class="grid2">
+<div><label>કપડાંનો પ્રકાર</label><select class="in" name="garment">${Object.entries(GARMENTS).map(([k,g]) => `<option value="${k}" ${k===o.garment?'selected':''}>${g.name}</option>`).join('')}</select></div>
+<div><label>નંગ</label><input class="in" name="qty" type="number" min="1" inputmode="numeric" value="${esc(o.qty)}"></div>
+</div>
+<div class="grid2">
+<div><label>એક નંગનો ભાવ (₹)</label><input class="in" name="price" type="number" min="0" inputmode="decimal" value="${esc(o.price)}"></div>
+<div><label>એડવાન્સ / જમા (₹)</label><input class="in" name="advance" type="number" min="0" inputmode="decimal" value="${esc(o.advance)}"></div>
+</div>
+<div class="sub" id="calc" style="margin-top:6px"></div>
+<div class="grid2">
+<div><label>ઓર્ડર તારીખ</label><input class="in" name="orderDate" type="date" value="${esc(o.orderDate)}"></div>
+<div><label>ડિલિવરી તારીખ</label><input class="in" name="dueDate" type="date" value="${esc(o.dueDate)}"></div>
+</div>
+<label>સ્થિતિ</label>
+<select class="in" name="status">${Object.entries(STATUS).map(([k,s]) => `<option value="${k}" ${k===o.status?'selected':''}>${s.name}</option>`).join('')}</select>
+<label>નોંધ (કાપડ, ડિઝાઇન, ખાસ સૂચના)</label>
+<textarea class="in" name="note" rows="3">${esc(o.note)}</textarea>
+<div class="btns"><button class="btn block">💾 સાચવો</button></div>
+</form>`, b => {
+const f = $('#of', b);
+const upd = () => { const t = num(f.price.value) * Math.max(1, num(f.qty.value)); $('#calc', b).innerHTML = `કુલ: <b>${rs(t)}</b> · બાકી: <b>${rs(t - num(f.advance.value))}</b>`; };
+['price','qty','advance'].forEach(n => f[n].oninput = upd); upd();
+$('#newC', b).onclick = () => { b.remove(); customerForm(null, true); };
+f.onsubmit = e => {
+e.preventDefault();
+const data = Object.fromEntries(new FormData(f));
+data.qty = Math.max(1, num(data.qty));
+if (id) Object.assign(o, data);
+else db.orders.push({ id: uid(), created: Date.now(), ...data });
+save(); b.remove(); toast('ઓર્ડર સાચવ્યો ✓'); render();
+};
+});
+}
+function orderDetail(id){
+const o = db.orders.find(x => x.id === id); if (!o) return;
+const c = cust(o.customerId) || {};
+const g = GARMENTS[o.garment];
+const m = c.measures?.[o.garment] || {};
+const mHtml = g && g.fields.some(f => m[f]) ? `<div class="sec"><h4>📏 ${g.name}નું માપ</h4><div class="mgrid">${g.fields.filter(f => m[f]).map(f => `<div class="mbox"><span>${f}</span><b>${esc(m[f])}</b></div>`).join('')}</div>${m._note ? `<div class="sub" style="margin-top:6px">${esc(m._note)}</div>` : ''}</div>` : '';
+const b = bal(o);
+const next = { pending:'work', work:'ready', ready:'done' }[o.status];
+sheet(`
+<h3>${esc(c.name || 'ઓર્ડર')} <button class="x" data-close>×</button></h3>
+<div class="card">
+<div class="row"><div class="grow"><div class="title">${esc(g?.name || '')}${num(o.qty) > 1 ? ' × ' + num(o.qty) : ''}</div>
+<div class="sub">ઓર્ડર: ${fmtDate(o.orderDate)} · ડિલિવરી: ${fmtDate(o.dueDate)}</div></div>
+<span class="badge ${STATUS[o.status].cls}">${STATUS[o.status].name}</span></div>
+<div class="grid3" style="margin-top:10px">
+<div><div class="sub">કુલ</div><div class="money">${rs(total(o))}</div></div>
+<div><div class="sub">જમા</div><div class="money" style="color:var(--green)">${rs(o.advance)}</div></div>
+<div><div class="sub">બાકી</div><div class="money" style="color:${b > 0 ? 'var(--red)' : 'var(--green)'}">${rs(b)}</div></div>
+</div>
+${o.note ? `<div class="sub" style="margin-top:8px">📝 ${esc(o.note)}</div>` : ''}
+${c.phone ? `<div class="sub" style="margin-top:4px">📞 ${esc(c.phone)}</div>` : ''}
+</div>
+${mHtml}
+<div class="btns">
+${next ? `<button class="btn grow" id="adv">➜ ${STATUS[next].name} કરો</button>` : ''}
+${b > 0 ? `<button class="btn ghost grow" id="pay">₹ ચુકવણી ઉમેરો</button>` : ''}
+</div>
+<div class="btns">
+${c.phone ? `<button class="btn wa grow" id="wa">WhatsApp મેસેજ</button><a class="btn line" href="tel:${esc(c.phone)}" style="text-decoration:none">📞 કૉલ</a>` : ''}
+</div>
+<div class="btns">
+<button class="btn line grow" id="edit">✏️ સુધારો</button>
+<button class="btn line grow" id="openC">👤 ગ્રાહક</button>
+<button class="btn danger" id="del">🗑️</button>
+</div>`, sh => {
+const close = () => sh.remove();
+$('#adv', sh)?.addEventListener('click', () => { o.status = next; save(); close(); toast(`${STATUS[next].name} ✓`); render(); orderDetail(id); });
+$('#pay', sh)?.addEventListener('click', () => {
+const v = prompt(`કેટલી રકમ મળી? (બાકી ${rs(b)})`, b);
+if (v === null) return; if (num(v) <= 0) return toast('સાચી રકમ લખો');
+o.advance = num(o.advance) + num(v); save(); close(); toast('ચુકવણી ઉમેરી ✓'); render(); orderDetail(id);
+});
+$('#wa', sh)?.addEventListener('click', () => {
+const shop = db.shop || 'દરજી';
+const msg = o.status === 'ready' || o.status === 'done'
+? `નમસ્તે ${c.name}, આપનો ${g?.name || 'ઓર્ડર'} તૈયાર છે. 🙏${b > 0 ? `\nબાકી રકમ: ${rs(b)}` : ''}\nકૃપા કરી લઈ જશો.\n– ${shop}`
+: `નમસ્તે ${c.name}, આપનો ${g?.name || 'ઓર્ડર'} ${fmtDate(o.dueDate)} સુધીમાં તૈયાર થઈ જશે.\nકુલ: ${rs(total(o))}, જમા: ${rs(o.advance)}, બાકી: ${rs(b)}\n– ${shop}`;
+let ph = String(c.phone).replace(/\D/g, ''); if (ph.length === 10) ph = '91' + ph;
+window.open(`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`, '_blank');
+});
+$('#edit', sh).onclick = () => { close(); orderForm(id); };
+$('#openC', sh).onclick = () => { close(); if (c.id) customerDetail(c.id); };
+$('#del', sh).onclick = () => { if (confirm('આ ઓર્ડર કાઢી નાખવો છે?')) { db.orders = db.orders.filter(x => x.id !== id); save(); close(); toast('ઓર્ડર કાઢી નાખ્યો'); render(); } };
+});
+}
+/* ============ Customers ============ */
+function renderCustomers(){
+$('#view').innerHTML = `<input class="search" id="cq" placeholder="🔍 નામ કે ફોન નંબર શોધો" value="${esc(custQuery)}"><div id="clist"></div>`;
+$('#cq').oninput = e => { custQuery = e.target.value; listCustomers(); };
+listCustomers();
+}
+function listCustomers(){
+const q = custQuery.trim().toLowerCase();
+const list = db.customers.filter(c => !q || c.name.toLowerCase().includes(q) || (c.phone||'').includes(q))
+.sort((a,b) => a.name.localeCompare(b.name, 'gu'));
+$('#clist').innerHTML = list.length ? list.map(c => {
+const open = db.orders.filter(o => o.customerId === c.id && o.status !== 'done').length;
+const due = db.orders.filter(o => o.customerId === c.id).reduce((s,o) => s + Math.max(0, bal(o)), 0);
+return `<div class="card row tap" data-c="${c.id}"><div class="avatar">${esc([...c.name.trim()][0] || '?')}</div>
+<div class="grow"><div class="title ellip">${esc(c.name)}</div><div class="sub ellip">${esc(c.phone || 'ફોન નથી')}${open ? ` · ${open} ચાલુ ઓર્ડર` : ''}</div></div>
+${due > 0 ? `<div class="sub money" style="color:var(--red)">${rs(due)}</div>` : ''}</div>`;
+}).join('') : emptyBox('👤', db.customers.length ? 'કોઈ ગ્રાહક મળ્યો નહીં' : 'હજી કોઈ ગ્રાહક નથી. નીચે + દબાવી ઉમેરો.');
+document.querySelectorAll('[data-c]').forEach(el => el.onclick = () => customerDetail(el.dataset.c));
+}
+function customerForm(id, thenOrder){
+const c = id ? cust(id) : { name:'', phone:'', address:'', note:'' };
+sheet(`
+<h3>${id ? 'ગ્રાહક સુધારો' : 'નવો ગ્રાહક'} <button class="x" data-close>×</button></h3>
+<form id="cf">
+<label>નામ *</label><input class="in" name="name" required value="${esc(c.name)}" autocomplete="off">
+<label>મોબાઇલ નંબર</label><input class="in" name="phone" type="tel" inputmode="tel" value="${esc(c.phone)}">
+<label>સરનામું</label><input class="in" name="address" value="${esc(c.address)}">
+<label>નોંધ</label><textarea class="in" name="note" rows="2">${esc(c.note)}</textarea>
+<div class="btns"><button class="btn block">💾 સાચવો</button></div>
+</form>`, b => {
+const f = $('#cf', b);
+setTimeout(() => !id && f.querySelector('[name=name]').focus(), 250);
+f.onsubmit = e => {
+e.preventDefault();
+const data = Object.fromEntries(new FormData(f));
+data.name = data.name.trim();
+if (data.phone && db.customers.some(x => x.phone === data.phone && x.id !== id) && !confirm('આ નંબર સાથે ગ્રાહક પહેલેથી છે. છતાં સાચવવું છે?')) return;
+let cid = id;
+if (id) Object.assign(c, data);
+else { cid = uid(); db.customers.push({ id: cid, created: Date.now(), measures: {}, ...data }); }
+save(); b.remove(); toast('ગ્રાહક સાચવ્યો ✓'); render();
+if (thenOrder) orderForm(null, cid); else if (!id) customerDetail(cid);
+};
+});
+}
+function customerDetail(id){
+const c = cust(id); if (!c) return;
+c.measures = c.measures || {};
+const keys = Object.keys(GARMENTS).filter(k => k !== 'other');
+let sel = keys.find(k => c.measures[k] && Object.values(c.measures[k]).some(v => v)) || 'shirt';
+const orders = db.orders.filter(o => o.customerId === id).sort((a,b) => (b.created||0) - (a.created||0));
+const due = orders.reduce((s,o) => s + Math.max(0, bal(o)), 0);
+sheet(`
+<h3><span class="row"><span class="avatar">${esc([...c.name.trim()][0] || '?')}</span>${esc(c.name)}</span> <button class="x" data-close>×</button></h3>
+<div class="card">
+${c.phone ? `<div>📞 <a href="tel:${esc(c.phone)}">${esc(c.phone)}</a></div>` : ''}
+${c.address ? `<div class="sub">📍 ${esc(c.address)}</div>` : ''}
+${c.note ? `<div class="sub">📝 ${esc(c.note)}</div>` : ''}
+<div class="sub">${orders.length} ઓર્ડર · બાકી <b style="color:${due > 0 ? 'var(--red)' : 'var(--green)'}">${rs(due)}</b></div>
+</div>
+<div class="sec"><h4>📏 માપ</h4>
+<div class="tabs">${keys.map(k => `<button type="button" class="chip" data-g="${k}">${GARMENTS[k].name}${c.measures[k] && Object.values(c.measures[k]).some(v => v) ? ' ✓' : ''}</button>`).join('')}</div>
+<form id="mf"></form>
+</div>
+<div class="btns"><button class="btn grow" id="no">+ નવો ઓર્ડર</button><button class="btn line" id="ec">✏️ સુધારો</button><button class="btn danger" id="dc">🗑️</button></div>
+<h2 style="margin-top:16px">ઓર્ડર</h2>
+<div id="co">${orders.length ? orders.map(orderCard).join('') : '<div class="sub">હજી કોઈ ઓર્ડર નથી</div>'}</div>
+`, sh => {
+const drawM = () => {
+sh.querySelectorAll('[data-g]').forEach(ch => ch.classList.toggle('on', ch.dataset.g === sel));
+const m = c.measures[sel] || {};
+$('#mf', sh).innerHTML = `<div class="mgrid">${GARMENTS[sel].fields.map(f => `<div><label style="margin-top:4px">${f}</label><input class="in" name="${f}" inputmode="decimal" value="${esc(m[f])}" placeholder="ઇંચ"></div>`).join('')}</div>
+<label>${GARMENTS[sel].name} માટે નોંધ (સ્ટાઇલ, ફિટિંગ)</label><input class="in" name="_note" value="${esc(m._note)}">
+<div class="btns"><button class="btn ghost block">💾 ${GARMENTS[sel].name}નું માપ સાચવો</button></div>`;
+};
+sh.querySelectorAll('[data-g]').forEach(ch => ch.onclick = () => { sel = ch.dataset.g; drawM(); });
+$('#mf', sh).onsubmit = e => {
+e.preventDefault();
+c.measures[sel] = Object.fromEntries(new FormData(e.target)); c.measures[sel]._updated = today();
+save(); toast('માપ સાચવ્યું ✓');
+sh.querySelector(`[data-g="${sel}"]`).textContent = GARMENTS[sel].name + ' ✓';
+};
+drawM();
+sh.querySelectorAll('[data-order]').forEach(el => el.onclick = () => { sh.remove(); orderDetail(el.dataset.order); });
+$('#no', sh).onclick = () => { sh.remove(); orderForm(null, id); };
+$('#ec', sh).onclick = () => { sh.remove(); customerForm(id); };
+$('#dc', sh).onclick = () => {
+if (!confirm(`${c.name} અને તેમના ${orders.length} ઓર્ડર કાઢી નાખવા છે?`)) return;
+db.customers = db.customers.filter(x => x.id !== id); db.orders = db.orders.filter(o => o.customerId !== id);
+save(); sh.remove(); toast('ગ્રાહક કાઢી નાખ્યો'); render();
+};
+});
+}
+/* ============ Settings ============ */
+function renderSettings(){
+$('#view').innerHTML = `
+<h2>દુકાનની માહિતી</h2>
+<div class="card"><label style="margin-top:0">દુકાનનું નામ (મેસેજમાં દેખાશે)</label>
+<div class="row"><input class="in grow" id="shop" value="${esc(db.shop)}" placeholder="દા.ત. શ્રી રામ ટેલર્સ"><button class="btn" id="saveShop">સાચવો</button></div></div>
+<h2>એપ</h2>
+<div class="card">
+${isStandalone() ? '<div>✅ એપ ઇન્સ્ટોલ થયેલી છે</div>' : `<div class="sub">ફોનની હોમ સ્ક્રીન પર એપ ઉમેરો, જેથી ઇન્ટરનેટ વગર પણ ચાલે.</div><div class="btns"><button class="btn block" id="inst">📲 એપ ઇન્સ્ટોલ કરો</button></div>`}
+</div>
+<h2>બેકઅપ</h2>
+<div class="card">
+<div class="sub">બધો ડેટા ફક્ત આ ફોન/કમ્પ્યુટરમાં સચવાય છે. સમયાંતરે બેકઅપ ફાઇલ ડાઉનલોડ કરી રાખો.</div>
+<div class="btns"><button class="btn ghost grow" id="exp">⬇️ બેકઅપ ડાઉનલોડ</button><button class="btn line grow" id="imp">⬆️ બેકઅપ પાછું લાવો</button></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+</div>
+<div class="card sub">ગ્રાહકો: ${db.customers.length} · ઓર્ડર: ${db.orders.length}</div>`;
+$('#saveShop').onclick = () => { db.shop = $('#shop').value.trim(); save(); render(); toast('સાચવ્યું ✓'); };
+$('#inst')?.addEventListener('click', () => showInstall(true));
+$('#exp').onclick = () => {
+const blob = new Blob([JSON.stringify(db, null, 2)], { type:'application/json' });
+const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `darji-backup-${today()}.json`; a.click();
+setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+$('#imp').onclick = () => $('#file').click();
+$('#file').onchange = e => {
+const file = e.target.files[0]; if (!file) return;
+const r = new FileReader();
+r.onload = () => {
+try {
+const d = JSON.parse(r.result);
+if (!d.customers || !d.orders) throw 0;
+if (!confirm(`બેકઅપમાં ${d.customers.length} ગ્રાહકો અને ${d.orders.length} ઓર્ડર છે. હાલનો ડેટા બદલાઈ જશે. આગળ વધવું છે?`)) return;
+db = d; save(); render(); toast('બેકઅપ પાછું લાવ્યા ✓');
+} catch { toast('આ ફાઇલ સાચી બેકઅપ ફાઇલ નથી'); }
+};
+r.readAsText(file);
+};
+}
+/* ============ Install prompt ============ */
+let deferredPrompt = null, installSheet = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+window.addEventListener('beforeinstallprompt', e => {
+e.preventDefault();               // stop the browser's mini-bar; we show our own
+deferredPrompt = e;
+if (!sessionStorage.getItem('installDismissed')) showInstall();
+});
+window.addEventListener('appinstalled', () => {
+deferredPrompt = null; installSheet?.remove(); toast('એપ ઇન્સ્ટોલ થઈ ગઈ ✓'); if (tab === 'settings') render();
+});
+function showInstall(fromButton){
+if (isStandalone() || installSheet?.isConnected) return;
+const ios = isIOS();
+if (!deferredPrompt && !ios){
+if (fromButton) toast('બ્રાઉઝરના મેનુ (⋮) માંથી "Install app" / "Add to Home screen" પસંદ કરો');
+return;
+}
+installSheet = sheet(`
+<div class="install">
+<img src="icon-192.png" alt="">
+<h3>દરજી એપ ઇન્સ્ટોલ કરવી છે?</h3>
+<p>એપને તમારા ફોનની હોમ સ્ક્રીન પર ઉમેરો</p>
+<ul>
+<li>એક ટચમાં ખુલશે</li>
+<li>ઇન્ટરનેટ વગર પણ ચાલશે</li>
+<li>ગ્રાહકોનું માપ અને ઓર્ડર હંમેશા હાથવગા</li>
+</ul>
+${ios && !deferredPrompt ? `<div class="ios-steps">1. નીચે <b>Share</b> બટન (⬆️) દબાવો<br>2. <b>"Add to Home Screen"</b> પસંદ કરો<br>3. <b>Add</b> દબાવો</div>` : ''}
+<div class="btns">
+${deferredPrompt ? '<button class="btn" id="doInstall">📲 ઇન્સ્ટોલ કરો</button>' : ''}
+<button class="btn line" id="notNow">હમણાં નહીં</button>
+</div>
+</div>`, b => {
+$('#doInstall', b)?.addEventListener('click', async () => {
+b.remove();
+deferredPrompt.prompt();
+const { outcome } = await deferredPrompt.userChoice;
+deferredPrompt = null;
+if (outcome !== 'accepted') sessionStorage.setItem('installDismissed', '1');
+});
+$('#notNow', b).onclick = () => { sessionStorage.setItem('installDismissed', '1'); b.remove(); };
+b.addEventListener('click', e => { if (e.target === b) sessionStorage.setItem('installDismissed', '1'); });
+});
+}
+// iPhone/iPad never fire beforeinstallprompt, so ask them on open with instructions
+if (isIOS() && !isStandalone() && !sessionStorage.getItem('installDismissed')) setTimeout(() => showInstall(), 800);
+/* ============ Start ============ */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+render();
+</script>
+</body>
+</html>
